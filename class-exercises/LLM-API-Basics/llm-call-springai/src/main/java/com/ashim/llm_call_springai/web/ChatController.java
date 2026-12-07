@@ -5,6 +5,7 @@ import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -47,6 +48,8 @@ public class ChatController {
 		ChatResponse response = chatClient.prompt()
 		.system("You are a Java expert. Keep answer short in 2 lines and also answer only tech related question")
 		.user(message)
+		.options(OpenAiChatOptions.builder()
+                .maxCompletionTokens(20))
 		.call()
 		.chatResponse();
 		
@@ -55,12 +58,13 @@ public class ChatController {
 		
 		return new UsageInfo(response.getResult().getOutput().getText(),
 				metadata.getModel(),
+				response.getResult().getMetadata().getFinishReason(),
 				usage.getPromptTokens(),
 				usage.getCompletionTokens(),
 				usage.getTotalTokens());
 	}
 	
-    public record UsageInfo(String answer, String model, 
+    public record UsageInfo(String answer, String model, String finishReason,
             Integer inputTokens, Integer outputTokens, Integer totalTokens) {
 	
 	
